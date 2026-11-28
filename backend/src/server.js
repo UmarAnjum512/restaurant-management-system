@@ -78,20 +78,22 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 
 const PORT = process.env.PORT || 5000;
 
-const startServer = async () => {
-  await connectDB();
-  await seedDatabaseIfNeeded();
-  await seedExtrasIfNeeded();
-  await seedDemoCustomerIfNeeded();
-  startDeliveryScheduler();
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server listening on port ${PORT}`);
+});
 
-  server.listen(PORT, () => {
-    console.log(`\n======================================================`);
-    console.log(`RMS Backend Server running on http://localhost:${PORT}`);
-    console.log(`Socket.IO Real-Time Engine Active`);
-    console.log(`Uploads: ${path.resolve(UPLOAD_DIR)}`);
-    console.log(`======================================================\n`);
-  });
+const startServer = async () => {
+  try {
+    await connectDB();
+    await seedDatabaseIfNeeded();
+    await seedExtrasIfNeeded();
+    await seedDemoCustomerIfNeeded();
+    startDeliveryScheduler();
+    console.log('DB connected, seeding done');
+  } catch (err) {
+    console.error('Startup failed:', err);
+    process.exit(1);
+  }
 };
 
 startServer();
